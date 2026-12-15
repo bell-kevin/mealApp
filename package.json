@@ -22,7 +22,7 @@
     "react-native-reanimated": "~4.8.1"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5"
+    "@babel/core": "^8.1.7"
   },
   "private": true
 }
