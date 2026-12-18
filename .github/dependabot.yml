@@ -9,3 +9,7 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "daily"
+    ignore:
+      # Expo's Metro and Babel plugins need Babel 7; Babel 8 breaks the build.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
