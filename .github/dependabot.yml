@@ -10,6 +10,12 @@ updates:
     schedule:
       interval: "daily"
     ignore:
+      # Expo SDK 59 pins react, react-dom and react-native to exact versions
+      # (react-dom must also match react exactly), so Dependabot's bumps of
+      # them break the app. They move together with the next Expo SDK update.
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
       # Expo's Metro and Babel plugins need Babel 7; Babel 8 breaks the build.
       - dependency-name: "@babel/core"
         update-types: ["version-update:semver-major"]
