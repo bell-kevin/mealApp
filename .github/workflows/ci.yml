@@ -1,0 +1,32 @@
+name: CI
+
+# Installs the app and builds its JavaScript bundle on every pull request and
+# every push to main, so an update that breaks the build is caught before it
+# is merged rather than the next time someone opens the app.
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Install and build the app
+    runs-on: ubuntu-latest
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the Android bundle
+        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/android"
