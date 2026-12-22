@@ -23,7 +23,7 @@
     "react-native-screens": "~4.31.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.20",
+    "@babel/core": "^7.29.21",
     "babel-preset-expo": "~59.0.4"
   },
   "private": true
