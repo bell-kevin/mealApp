@@ -26,5 +26,8 @@
     "@babel/core": "^7.29.21",
     "babel-preset-expo": "~59.0.4"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "plist": "^5.0.1"
+  }
 }
