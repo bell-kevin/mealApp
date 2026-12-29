@@ -46,7 +46,12 @@ const subscribe = (l: () => void) => {
 export const useDrawer = (): State => useSyncExternalStore(subscribe, () => state);
 export const drawer = (): State => state;
 
+/** Counts writes, so that a reading taken in the middle of one isn't used. */
+let writes = 0;
+let writing = 0;
+
 export async function load(): Promise<void> {
+  const before = writes;
   try {
     const [recipes, shopping, draft, lastBackup, laterAt] = await Promise.all([
       db.allRecipes(),
@@ -55,6 +60,7 @@ export async function load(): Promise<void> {
       db.getMeta<LastBackup>('lastBackup'),
       db.getMeta<number>('laterAt'),
     ]);
+    if (writing || writes !== before) return load();
     set({ ready: true, broken: false, recipes, shopping: shopping ?? [], draft: draft ?? null, lastBackup: lastBackup ?? null, laterAt: laterAt ?? 0 });
   } catch {
     set({ ready: true, broken: true });
@@ -68,7 +74,13 @@ document.addEventListener('visibilitychange', () => {
 
 async function keep(work: () => Promise<unknown>): Promise<void> {
   if (state.broken) return; // The page already says so, loudly.
-  await work();
+  writes++;
+  writing++;
+  try {
+    await work();
+  } finally {
+    writing--;
+  }
 }
 
 /** Asks the browser not to clear the drawer by itself when space runs low. */
@@ -91,7 +103,7 @@ export async function saveRecipe(recipe: Recipe, fromDraft = false): Promise<voi
 
 const photosOf = (r: Recipe) => [...r.pages, ...(r.dish ? [r.dish] : [])];
 
-/** Takes a recipe out. Its photos stay until `forget`, so this can be undone. */
+/** Takes a recipe out. Its photos stay for now, so this can be undone. */
 export async function removeRecipe(id: string): Promise<Recipe | null> {
   const r = state.recipes.find((x) => x.id === id) ?? null;
   await keep(() => db.removeRecipe(id));
