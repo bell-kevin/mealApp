@@ -1,0 +1,31 @@
+name: Try
+on:
+  push:
+    branches: [recipe-drawer-try]
+permissions:
+  contents: write
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: phone, browser: chromium }
+          - { project: small, browser: chromium }
+          - { project: desktop, browser: chromium }
+          - { project: iphone, browser: webkit }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.project }} 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee /tmp/log.txt || true
+      - run: |
+          mkdir -p /tmp/out && cp /tmp/log.txt /tmp/out/ && cp -r test-results /tmp/out/ || true
+          find /tmp/out -name '*.zip' -delete
+          cd /tmp/out && git init -q -b r . && git config user.name Claude && git config user.email noreply@anthropic.com
+          git add -A && git commit -qm "Results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/try-results-${{ matrix.project }}
