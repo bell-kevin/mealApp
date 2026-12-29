@@ -458,9 +458,27 @@ small {
   min-height: 2.5rem;
   color: var(--soft);
 }
+.count label {
+  position: relative;
+}
+.count label::after {
+  content: '';
+  position: absolute;
+  right: 0.3rem;
+  top: calc(50% - 0.35rem);
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--jade);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
 .count select {
+  appearance: none;
   min-height: 2.5rem;
+  padding: 0 1.2rem 0 0.5rem;
   border: 0;
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--jade);
   font-weight: 650;
@@ -625,7 +643,7 @@ small {
   gap: 0.1rem;
   min-height: 3.2rem;
   color: var(--soft);
-  font-size: 0.85rem;
+  font-size: min(0.85rem, 4.4vw);
   font-weight: 600;
 }
 .tabs button[aria-current] {
