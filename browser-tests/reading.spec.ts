@@ -82,12 +82,15 @@ test('a file that is no photo is turned away', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'That file didn’t open as a photo' })).toBeVisible();
 });
 
-test('without a connection the photo is kept and the reading can wait', async ({ page }) => {
-  await open(page);
-  await page.route(/\.onnx$/, (r) => r.abort());
-  await addPhotos(page, PRINTED);
-  await page.getByRole('button', { name: 'Read the words' }).click();
-  await expect(page.getByRole('heading', { name: 'The words couldn’t be read right now' })).toBeVisible();
-  await page.getByRole('button', { name: 'Just keep the photo' }).click();
-  await photosShown(page, 1);
+test.describe('with the connection gone', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('without a connection the photo is kept and the reading can wait', async ({ page }) => {
+    await open(page);
+    await page.route(/\.onnx$/, (r) => r.abort());
+    await addPhotos(page, PRINTED);
+    await page.getByRole('button', { name: 'Read the words' }).click();
+    await expect(page.getByRole('heading', { name: 'The words couldn’t be read right now' })).toBeVisible();
+    await page.getByRole('button', { name: 'Just keep the photo' }).click();
+    await photosShown(page, 1);
+  });
 });

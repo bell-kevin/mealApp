@@ -6,6 +6,7 @@ import { mergeBackup, type Backup, type Merge } from '../core/backup.ts';
 import type { ShoppingItem } from '../core/shopping.ts';
 import { addToList } from '../core/shopping.ts';
 import { blankRecipe, type Recipe } from '../core/types.ts';
+import { OURS } from '../examples.ts';
 import * as db from './db.ts';
 import { newId } from './id.ts';
 import { thumbOf } from './photos.ts';
@@ -152,4 +153,4 @@ export async function restore(backup: Backup): Promise<Merge> {
 }
 
 /** Recipes added or changed since the last backup. */
-export const notBackedUp = (s: State): number => s.recipes.filter((r) => r.updatedAt > (s.lastBackup?.at ?? 0)).length;
+export const notBackedUp = (s: State): number => s.recipes.filter((r) => r.updatedAt > (s.lastBackup?.at ?? 0) && r.from !== OURS).length;

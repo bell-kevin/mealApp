@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { add, addPhotos, card, open, photosShown, PRINTED, shoot, toast, tooWide, withExamples, write } from './helpers.ts';
+import { add, addPhotos, card, open, photosShown, PRINTED, shoot, toast, tooWide, withExamples, write, WRITTEN } from './helpers.ts';
 
 test('a recipe written by hand is there after a reload, and can be found by an ingredient', async ({ page }, info) => {
   await open(page);
@@ -129,6 +129,39 @@ test('editing, a favorite, deleting and undoing it', async ({ page }) => {
   await expect(card(page, 'Buttermilk Pancakes')).toBeVisible();
 });
 
+test('a photo of the dish goes on the card, and a page photo can be turned and removed', async ({ page }, info) => {
+  await withExamples(page);
+  await card(page, 'Buttermilk Pancakes').click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Choose one').setInputFiles(WRITTEN);
+  await photosShown(page, 1);
+  await page.getByLabel('Add a photo of the written recipe').setInputFiles(PRINTED);
+  await photosShown(page, 2);
+  const page1 = page.getByRole('button', { name: 'Photo of the recipe' });
+  const shape = () => page1.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth > i.naturalHeight);
+  expect(await shape()).toBe(true);
+  await page1.click();
+  await page.getByRole('button', { name: 'Turn it' }).click();
+  await expect.poll(shape).toBe(false);
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await expect(page1).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save recipe' }).click();
+  await photosShown(page, 1);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await photosShown(page, 1);
+  await shoot(page, info, 'home-with-photo');
+});
+
+test('on paper there are no buttons', async ({ page }, info) => {
+  await withExamples(page);
+  await card(page, 'Weeknight Tomato Soup').click();
+  await page.emulateMedia({ media: 'print', colorScheme: 'light' });
+  await expect(page.getByRole('heading', { name: 'Weeknight Tomato Soup' })).toBeVisible();
+  await expect(page.locator('button:visible')).toHaveCount(0);
+  await shoot(page, info, 'print');
+});
+
 test('a pasted recipe is sorted into its parts', async ({ page }) => {
   await open(page);
   await add(page);
@@ -138,6 +171,7 @@ test('a pasted recipe is sorted into its parts', async ({ page }) => {
   await page.getByLabel('The recipe').fill('Skillet Cornbread\nServes 8\nIngredients\n1 cup cornmeal\n1 cup flour\n1/4 cup butter\nDirections\n1. Heat the oven to 400°F.\n2. Mix everything and bake 20 minutes.');
   await page.getByRole('button', { name: 'Sort it into a recipe' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Skillet Cornbread');
+  await expect(page.getByRole('button', { name: 'Bread' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Serves')).toHaveValue('8');
   await expect(page.getByLabel('Ingredients')).toHaveValue('1 cup cornmeal\n1 cup flour\n1/4 cup butter');
   await expect(page.getByLabel('Steps')).toHaveValue('Heat the oven to 400°F.\nMix everything and bake 20 minutes.');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ingredientness, minutesOf, parseRecipe, parseText, tidyTitle } from '../src/core/parse.ts';
+import { guessKind, ingredientness, minutesOf, parseRecipe, parseText, tidyTitle } from '../src/core/parse.ts';
 
 const texts = (list: { text: string }[]) => list.map((l) => l.text);
 
@@ -140,4 +140,10 @@ test('servings and time beside the name do not end up in it', () => {
   assert.equal(r.serves, '4');
   assert.equal(r.time, '25 min');
   assert.equal(parseText('Soup that serves a crowd\n2 cups stock').title, 'Soup that serves a crowd');
+});
+
+test('the kind is guessed from the name', () => {
+  const kinds = { 'Buttermilk Pancakes': 'Breakfast', 'Sunday Banana Bread': 'Bread', 'Chicken Noodle Soup': 'Soup', 'Beef Stew': 'Soup', 'Lemon Sponge Cake': 'Dessert', 'Chicken Pot Pie': 'Main dish', 'Aunt May’s Ginger Snaps': 'Dessert', 'Taco Salad': 'Salad or side', 'Sheet Pan Lemon Chicken': 'Main dish', 'Bread Pudding': 'Dessert', 'Hot Chocolate': 'Drink' };
+  for (const [name, kind] of Object.entries(kinds)) assert.equal(guessKind(name), kind, name);
+  assert.equal(guessKind('Grandma’s favorite'), undefined);
 });

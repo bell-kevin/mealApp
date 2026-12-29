@@ -3,6 +3,7 @@
 // ends up in the notes.
 
 import { splitLine } from './amounts.ts';
+import type { Kind } from './types.ts';
 
 export interface SourceLine {
   text: string;
@@ -280,6 +281,27 @@ export function parseRecipe(input: (SourceLine | string)[]): Parsed {
   const total = facts.total ?? ((facts.prep ?? 0) + (facts.cook ?? 0) || facts.bare || 0);
   out.time = total ? writeMinutes(total) : '';
   return out;
+}
+
+const GUESSES: [RegExp, Kind][] = [
+  [/\b(?:pancakes?|waffles?|omelett?es?|granola|oatmeal|french toast|frittata|breakfast|crepes?|scrambled eggs?|hash browns?)\b/, 'Breakfast'],
+  [/\b(?:soups?|stews?|chowder|chili|bisque|gumbo|broth|minestrone)\b/, 'Soup'],
+  [/\b(?:cakes?|cupcakes?|cookies?|brownies?|pies?|tarts?|cobbler|crisp|crumble|pudding|fudge|frosting|ice cream|sherbet|cheesecake|candy|toffee|caramels?|snaps|shortbread|custard|dessert|donuts?|doughnuts?|icing|macaroons?|jello)\b/, 'Dessert'],
+  [/\b(?:bread|rolls?|biscuits?|buns?|muffins?|cornbread|bagels?|focaccia|scones?|tortillas?|breadsticks?|pizza dough|gingerbread)\b/, 'Bread'],
+  [/\b(?:salads?|slaw|coleslaw|side|mashed potatoes|green beans|roasted (?:vegetables|carrots|potatoes))\b/, 'Salad or side'],
+  [/\b(?:smoothies?|lemonade|punch|cocoa|hot chocolate|tea|coffee|juice|shakes?|eggnog|cider)\b/, 'Drink'],
+  [/\b(?:dips?|salsa|guacamole|hummus|popcorn|trail mix|nachos|jerky|crackers?|snacks?|bars?)\b/, 'Snack'],
+  [/\b(?:chicken|beef|pork|turkey|salmon|fish|shrimp|steaks?|meatloaf|meatballs?|casserole|lasagna|spaghetti|pasta|tacos?|enchiladas?|burgers?|roast|curry|stir[- ]fry|pizza|fajitas?|ribs|tofu|sandwich(?:es)?|macaroni|risotto|noodles)\b/, 'Main dish'],
+];
+/** What a recipe most likely is, going by its name. "Chicken pot pie" is no dessert. */
+export function guessKind(title: string): Kind | undefined {
+  const t = title.toLowerCase();
+  if (/\b(?:pot pies?|shepherd.?s pie|cottage pie|pizza pie|crab cakes?|fish cakes?)\b/.test(t)) return 'Main dish';
+  if (/\b(?:beef|chicken|pork) (?:stew|soup|chili)\b/.test(t)) return 'Soup';
+  // The last word that says something counts most: "Banana Bread Pudding".
+  let best: { at: number; kind: Kind } | undefined;
+  for (const [r, kind] of GUESSES) for (const m of t.matchAll(new RegExp(r, 'g'))) if (!best || m.index > best.at) best = { at: m.index, kind };
+  return best?.kind;
 }
 
 /** For pasted text, where nothing has to be checked against a photo. */

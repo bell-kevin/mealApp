@@ -18,6 +18,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     timezoneId: 'America/Denver',
     locale: 'en-US',
+    contextOptions: { reducedMotion: 'reduce' },
   },
   // From a folder, as GitHub Pages serves it.
   webServer: { command: 'npx vite preview --base /mealApp/ --port 4173 --strictPort', url: 'http://localhost:4173/mealApp/' },

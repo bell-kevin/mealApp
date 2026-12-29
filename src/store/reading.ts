@@ -2,7 +2,7 @@
 // collects what a person should compare with the photo.
 
 import { useSyncExternalStore } from 'react';
-import { parseRecipe, type Placed } from '../core/parse.ts';
+import { guessKind, parseRecipe, type Placed } from '../core/parse.ts';
 import type { Recipe } from '../core/types.ts';
 import { isHere, prepare, read, rest } from '../reader/index.ts';
 import { inOrder, type Ordered } from '../reader/layout.ts';
@@ -128,8 +128,10 @@ export async function goOn(): Promise<void> {
   const parsed = parseRecipe(lines);
   const join = (list: Placed[]) => list.map((p) => p.text).join('\n');
   const base = drawer().draft?.recipe ?? startDraft().recipe;
+  const kind = base.kind ?? guessKind(base.title.trim() || parsed.title);
   const recipe: Recipe = {
     ...base,
+    ...(kind ? { kind } : {}),
     pages,
     title: base.title.trim() || parsed.title,
     from: base.from || parsed.from,

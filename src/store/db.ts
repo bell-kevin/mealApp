@@ -2,6 +2,18 @@
 
 import type { Photo, Recipe } from '../core/types.ts';
 
+// Pictures are kept as plain bytes. Safari can lose a Blob kept in a database,
+// or refuse to keep it at all.
+interface Kept {
+  id: string;
+  bytes: ArrayBuffer;
+  type: string;
+  width: number;
+  height: number;
+}
+const toKeep = async (id: string, blob: Blob, width = 0, height = 0): Promise<Kept> => ({ id, bytes: await blob.arrayBuffer(), type: blob.type, width, height });
+const toPhoto = (k: Kept | undefined): Photo | undefined => k && { id: k.id, blob: new Blob([k.bytes], { type: k.type }), width: k.width, height: k.height };
+
 const NAME = 'recipe-drawer';
 type StoreName = 'recipes' | 'photos' | 'thumbs' | 'meta';
 
@@ -41,8 +53,9 @@ async function run<T>(stores: StoreName[], mode: IDBTransactionMode, work: (tx: 
 }
 
 export const allRecipes = () => run<Recipe[]>(['recipes'], 'readonly', (tx) => tx.objectStore('recipes').getAll() as IDBRequest<Recipe[]>);
-export const getPhoto = (id: string) => run<Photo | undefined>(['photos'], 'readonly', (tx) => tx.objectStore('photos').get(id) as IDBRequest<Photo | undefined>);
-export const getThumb = (id: string) => run<{ id: string; blob: Blob } | undefined>(['thumbs'], 'readonly', (tx) => tx.objectStore('thumbs').get(id) as IDBRequest<{ id: string; blob: Blob } | undefined>);
+const picture = (from: 'photos' | 'thumbs') => async (id: string) => toPhoto(await run<Kept | undefined>([from], 'readonly', (tx) => tx.objectStore(from).get(id) as IDBRequest<Kept | undefined>));
+export const getPhoto = picture('photos');
+export const getThumb = picture('thumbs');
 export const photoIds = () => run<string[]>(['photos'], 'readonly', (tx) => tx.objectStore('photos').getAllKeys() as IDBRequest<string[]>);
 export const getMeta = <T>(key: string) => run<T | undefined>(['meta'], 'readonly', (tx) => tx.objectStore('meta').get(key) as IDBRequest<T | undefined>);
 export const setMeta = (key: string, value: unknown) =>
@@ -57,11 +70,12 @@ export interface NewPhoto {
 }
 
 /** Recipes and their photos go in together or not at all. */
-export const write = (recipes: Recipe[], photos: NewPhoto[] = [], meta: Record<string, unknown> = {}) =>
-  run<void>(['recipes', 'photos', 'thumbs', 'meta'], 'readwrite', (tx) => {
-    for (const { photo, thumb } of photos) {
+export async function write(recipes: Recipe[], photos: NewPhoto[] = [], meta: Record<string, unknown> = {}): Promise<void> {
+  const kept = await Promise.all(photos.map(async ({ photo, thumb }) => [await toKeep(photo.id, photo.blob, photo.width, photo.height), await toKeep(photo.id, thumb)] as const));
+  return run<void>(['recipes', 'photos', 'thumbs', 'meta'], 'readwrite', (tx) => {
+    for (const [photo, thumb] of kept) {
       tx.objectStore('photos').put(photo);
-      tx.objectStore('thumbs').put({ id: photo.id, blob: thumb });
+      tx.objectStore('thumbs').put(thumb);
     }
     for (const r of recipes) tx.objectStore('recipes').put(r);
     for (const [k, v] of Object.entries(meta)) {
@@ -69,6 +83,7 @@ export const write = (recipes: Recipe[], photos: NewPhoto[] = [], meta: Record<s
       else tx.objectStore('meta').put(v, k);
     }
   });
+}
 
 export const removeRecipe = (id: string) =>
   run<void>(['recipes'], 'readwrite', (tx) => {

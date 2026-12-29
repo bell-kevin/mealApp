@@ -20,10 +20,7 @@ function StepText({ step, recipe }: { step: string; recipe: string }) {
       <button
         key={t.at}
         className="time"
-        onClick={() => {
-          startTimer(t.text, t.seconds, recipe);
-          showToast(`Timer started: ${t.text}`);
-        }}
+        onClick={() => startTimer(t.text, t.seconds, recipe)}
         aria-label={`Start a timer for ${t.text}`}
       >
         <Icon name="timer" />

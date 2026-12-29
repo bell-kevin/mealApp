@@ -224,7 +224,7 @@ small {
 }
 .brand h1,
 .top-title {
-  font-size: 1.6rem;
+  font-size: clamp(1.2rem, 7.2vw, 1.6rem);
   letter-spacing: -0.01em;
 }
 .mark {
@@ -664,6 +664,11 @@ small {
 }
 .dock-two .button {
   flex: 1 1 0;
+  padding-inline: 0.7rem;
+  white-space: nowrap;
+}
+.dock-two .button-main {
+  flex-grow: 1.7;
 }
 
 /* ---------- Sheets ---------- */

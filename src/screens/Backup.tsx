@@ -159,7 +159,12 @@ export function BackupScreen() {
             </a>
             .
           </p>
-          <p className="aside">Version {__VERSION__}</p>
+          <p className="aside">
+            Version {__VERSION__}.{' '}
+            <a href="./credits.txt" target="_blank" rel="noreferrer">
+              Credits and licenses
+            </a>
+          </p>
         </Part>
       </main>
     </>

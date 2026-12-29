@@ -124,6 +124,7 @@ function Form({ first, isNew }: { first: Recipe | undefined; isNew: boolean }) {
       showToast('It couldn’t be saved. The phone may be out of space.');
       return;
     }
+    if (!/^#\/(?:new|edit)\b/.test(window.location.hash)) return; // Already somewhere else.
     if (isNew) go(`recipe/${recipe.id}`, true);
     else goBack(`recipe/${recipe.id}`);
     showToast(drawer().broken ? 'Added, but only until you close this page' : 'Saved on this device');

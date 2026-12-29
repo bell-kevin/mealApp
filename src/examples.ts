@@ -1,6 +1,9 @@
 import { blankRecipe, type Recipe } from './core/types.ts';
 import { newId } from './store/id.ts';
 
+/** Where the examples come from. They can be had again, so they need no backup. */
+export const OURS = 'Recipe Drawer';
+
 const EXAMPLES: Partial<Recipe>[] = [
   {
     title: 'Sheet Pan Lemon Chicken',
@@ -35,4 +38,4 @@ const EXAMPLES: Partial<Recipe>[] = [
   },
 ];
 
-export const exampleRecipes = (): Recipe[] => EXAMPLES.map((e, i) => ({ ...blankRecipe(newId(), Date.now() - i * 1000), from: 'An example to try', ...e }));
+export const exampleRecipes = (): Recipe[] => EXAMPLES.map((e, i) => ({ ...blankRecipe(newId(), Date.now() - i * 1000), from: OURS, ...e }));

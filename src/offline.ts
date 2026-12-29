@@ -23,7 +23,6 @@ export const useOffline = (): State => useSyncExternalStore(subscribe, () => sta
 export function keepOfflineCopy(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const openedAt = Date.now();
-  const hadCopy = Boolean(navigator.serviceWorker.controller);
   let touched = false;
   for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => (touched = true), { capture: true, once: true });
 
@@ -38,13 +37,14 @@ export function keepOfflineCopy(): void {
   };
   const follow = (worker: ServiceWorker | null) => {
     worker?.addEventListener('statechange', () => {
-      if (worker.state === 'installed' && hadCopy) ready(worker);
+      // The very first copy takes over by itself. Any later one waits.
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) ready(worker);
     });
   };
   navigator.serviceWorker
     .register('./sw.js', { updateViaCache: 'none' })
     .then((registration) => {
-      if (registration.waiting && hadCopy) ready(registration.waiting);
+      if (registration.waiting && navigator.serviceWorker.controller) ready(registration.waiting);
       follow(registration.installing);
       registration.addEventListener('updatefound', () => follow(registration.installing));
       document.addEventListener('visibilitychange', () => {

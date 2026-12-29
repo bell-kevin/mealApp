@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { parseText, type Placed } from '../core/parse.ts';
+import { guessKind, parseText, type Placed } from '../core/parse.ts';
 import { saveDraft, startDraft } from '../store/drawer.ts';
 import { TopBar } from '../ui/common.tsx';
 import { Icon } from '../ui/icons.tsx';
@@ -12,7 +12,8 @@ const join = (list: Placed[]) => list.map((p) => p.text).join('\n');
 export async function openPasted(text: string): Promise<void> {
   const p = parseText(text);
   await settleDraft();
-  await saveDraft(startDraft({ title: p.title, from: p.from, serves: p.serves, time: p.time, ingredients: join(p.ingredients), steps: join(p.steps), notes: join(p.notes) }));
+  const kind = guessKind(p.title);
+  await saveDraft(startDraft({ title: p.title, ...(kind ? { kind } : {}), from: p.from, serves: p.serves, time: p.time, ingredients: join(p.ingredients), steps: join(p.steps), notes: join(p.notes) }));
   go('new', true);
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Photo } from '../core/types.ts';
+import { showToast } from '../ui/toast.ts';
 import * as db from './db.ts';
 import { newId } from './id.ts';
 
@@ -66,7 +67,12 @@ export async function addPhoto(file: Blob, quarters = 0): Promise<string> {
   const thumb = await toJpeg(draw(canvas, THUMB), 0.8);
   if ('close' in source) source.close();
   memory.set(photo.id, photo.blob);
-  await db.write([], [{ photo, thumb }]).catch(() => undefined); // Shown from memory if it can't be kept.
+  try {
+    await db.write([], [{ photo, thumb }]);
+  } catch {
+    // Shown from memory while the page is open, but nobody should count on it.
+    showToast('This photo couldn’t be kept. The device may be out of space.');
+  }
   return photo.id;
 }
 

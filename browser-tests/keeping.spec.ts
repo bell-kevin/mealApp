@@ -37,12 +37,13 @@ test('a backup brings everything back in a clean browser', async ({ page, browse
   await page.getByRole('button', { name: 'Just keep the photo' }).click();
   await page.getByLabel('Name', { exact: true }).fill('With a photo');
   await page.getByRole('button', { name: 'Save recipe' }).click();
+  await expect(page.getByRole('heading', { name: 'With a photo' })).toBeVisible();
   await page.goto('./#/backup');
   await expect(page.getByText('4 recipes and 1 photo')).toBeVisible();
   const coming = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a backup' }).click();
   const file = await coming;
-  expect(file.suggestedFilename()).toMatch(/^Recipe Drawer \d{4}-\d\d-\d\d\.zip$/);
+  expect(file.suggestedFilename()).toMatch(/^Recipe[ _]Drawer[ _]\d{4}-\d\d-\d\d\.zip$/);
   const path = info.outputPath('backup.zip');
   await file.saveAs(path);
   await expect(page.getByText(/Your backup is in this device’s downloads/)).toBeVisible();
@@ -72,7 +73,7 @@ async function site() {
     const path = new URL(req.url!, 'http://x').pathname.replace('/mealApp/', '') || 'index.html';
     try {
       let body: Buffer | string = await readFile(`dist/${path}`);
-      if (path === 'sw.js') body = body.toString().replace(/const VERSION = "(\w+)"/, `const VERSION = "$1${version}"`);
+      if (path === 'sw.js') body = body.toString().replace(/const VERSION = '(\w+)'/, `const VERSION = '$1${version}'`);
       if (path === 'index.html') body = body.toString().replace('</body>', `<i id="v" hidden>${version}</i></body>`);
       res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
     } catch {
