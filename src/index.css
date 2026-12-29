@@ -699,6 +699,11 @@ small {
     display: none;
   }
 }
+@container (max-width: 13rem) {
+  .dock-two .button-main {
+    white-space: normal;
+  }
+}
 .dock-two .button-main {
   flex-grow: 1.7;
 }
@@ -805,14 +810,17 @@ dialog {
 }
 .recipe-head {
   display: flex;
+  flex-wrap: wrap-reverse;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.6rem 1rem;
   margin: 0 -1.05rem;
   padding: 0 1.05rem 0.55rem;
   border-bottom: 3px solid var(--rule);
 }
 .recipe-head h1 {
+  flex: 1 1 8rem;
+  min-width: min-content;
   font-size: clamp(1.7rem, 1.3rem + 2vw, 2.4rem);
 }
 .recipe-head .drawing {
