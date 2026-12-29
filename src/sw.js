@@ -46,6 +46,17 @@ async function receive(request) {
   return Response.redirect(`${here('./')}#/shared`, 303);
 }
 
+/**
+ * What the offline copy holds, or nothing. Safari can fail to open it just
+ * after a restart, and the page should then come from the network instead of
+ * not at all.
+ */
+const saved = (name, request, how) =>
+  caches
+    .open(name)
+    .then((cache) => cache.match(request, how))
+    .catch(() => undefined);
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method === 'POST' && request.url === here('share')) return event.respondWith(receive(request));
@@ -53,20 +64,22 @@ self.addEventListener('fetch', (event) => {
 
   if (READER.map(here).includes(request.url)) {
     event.respondWith(
-      caches.open(READER_CACHE).then(async (cache) => {
-        const saved = await cache.match(request, { ignoreVary: true });
-        if (saved) return saved;
+      saved(READER_CACHE, request, { ignoreVary: true }).then(async (copy) => {
+        if (copy) return copy;
         const fresh = await fetch(request);
-        if (fresh.ok) event.waitUntil(cache.put(request, fresh.clone()).catch(() => undefined));
+        if (fresh.ok) {
+          const keep = fresh.clone();
+          event.waitUntil(
+            caches
+              .open(READER_CACHE)
+              .then((cache) => cache.put(request, keep))
+              .catch(() => undefined)
+          );
+        }
         return fresh;
       })
     );
     return;
   }
-  event.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      const saved = await cache.match(request.mode === 'navigate' ? './index.html' : request, { ignoreSearch: true, ignoreVary: true });
-      return saved ?? fetch(request);
-    })
-  );
+  event.respondWith(saved(CACHE, request.mode === 'navigate' ? './index.html' : request, { ignoreSearch: true, ignoreVary: true }).then((copy) => copy ?? fetch(request)));
 });
