@@ -1,5 +1,5 @@
 # Builds the site and publishes it to GitHub Pages, at
-# https://bell-kevin.github.io/mealApp/
+# https://bell-kevin.github.io/recipe-drawer/
 #
 # One-time setup in the repository: Settings -> Pages -> Build and deployment ->
 # Source: "GitHub Actions".
