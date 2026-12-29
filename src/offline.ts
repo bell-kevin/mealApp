@@ -20,8 +20,20 @@ const subscribe = (l: () => void) => {
 };
 export const useOffline = (): State => useSyncExternalStore(subscribe, () => state);
 
+/**
+ * For its first few minutes the site was at /mealApp/. A browser that opened it
+ * there still has that offline copy, which would never get another update. The
+ * recipes need no moving: both addresses share one drawer.
+ */
+async function letGoOfOldAddress(): Promise<void> {
+  const old = new URL('../mealApp/', window.location.href.split('#')[0]).href;
+  const copy = await navigator.serviceWorker.getRegistration(old);
+  if (copy?.scope === old) await copy.unregister();
+}
+
 export function keepOfflineCopy(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  void letGoOfOldAddress().catch(() => undefined);
   const openedAt = Date.now();
   let touched = false;
   for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => (touched = true), { capture: true, once: true });

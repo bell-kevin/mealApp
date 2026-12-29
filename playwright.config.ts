@@ -14,14 +14,14 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173/mealApp/',
+    baseURL: 'http://localhost:4173/recipe-drawer/',
     screenshot: 'only-on-failure',
     timezoneId: 'America/Denver',
     locale: 'en-US',
     contextOptions: { reducedMotion: 'reduce' },
   },
   // From a folder, as GitHub Pages serves it.
-  webServer: { command: 'npx vite preview --base /mealApp/ --port 4173 --strictPort', url: 'http://localhost:4173/mealApp/' },
+  webServer: { command: 'npx vite preview --base /recipe-drawer/ --port 4173 --strictPort', url: 'http://localhost:4173/recipe-drawer/' },
   projects: [
     { name: 'phone', use: { browserName: 'chromium', viewport: { width: 427, height: 795 }, deviceScaleFactor: 2, colorScheme: 'dark', ...touch } },
     { name: 'small', use: { browserName: 'chromium', viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, ...touch } },

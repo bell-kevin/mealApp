@@ -35,7 +35,7 @@ export async function makeBackup(recipes: Recipe[], photos: Photo[], now = new D
   files.push({
     name: 'Read me.txt',
     data: text(
-      'This is a backup of the recipes in Recipe Drawer.\n\nTo bring them back, open https://bell-kevin.github.io/mealApp/ on any phone or computer, go to Backup, and choose this file as it is, still zipped.\n\nThe "recipes" folder holds each one as plain text, which opens anywhere.\n'
+      'This is a backup of the recipes in Recipe Drawer.\n\nTo bring them back, open https://bell-kevin.github.io/recipe-drawer/ on any phone or computer, go to Backup, and choose this file as it is, still zipped.\n\nThe "recipes" folder holds each one as plain text, which opens anywhere.\n'
     ),
   });
   const taken = new Set<string>();

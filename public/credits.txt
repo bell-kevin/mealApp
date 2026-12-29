@@ -1,5 +1,5 @@
 Recipe Drawer
-https://github.com/bell-kevin/mealApp
+https://github.com/bell-kevin/recipe-drawer
 Free software under the GNU Affero General Public License, version 3.
 
 It is built with:
@@ -8,7 +8,7 @@ PP-OCRv6 small, which reads the photos
 Copyright PaddlePaddle Authors. Apache License 2.0.
 Changed for this site: fewer characters, 16-bit weights.
 https://github.com/PaddlePaddle/PaddleOCR
-https://github.com/bell-kevin/mealApp/tree/main/src/reader/models
+https://github.com/bell-kevin/recipe-drawer/tree/main/src/reader/models
 
 ONNX Runtime Web, which runs it
 Copyright Microsoft Corporation. MIT License.
