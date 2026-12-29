@@ -1,0 +1,67 @@
+
+Running 25 tests using 2 workers
+
+  ✓   1 [iphone] › browser-tests/keeping.spec.ts:9:1 › a recipe and its photo are still there after the browser was closed (7.4s)
+  ✘   2 [iphone] › browser-tests/keeping.spec.ts:34:1 › a backup brings everything back in a clean browser (15.5s)
+  ✓   3 [iphone] › browser-tests/keeping.spec.ts:95:1 › with no signal it opens, and a photo can still be read (13.7s)
+  -   5 [iphone] › browser-tests/keeping.spec.ts:128:1 › a photo shared from another app arrives
+  ✓   4 [iphone] › browser-tests/keeping.spec.ts:113:1 › a newer version waits for a tap and keeps the recipes (5.3s)
+  ✓   7 [iphone] › browser-tests/keeping.spec.ts:187:1 › a browser that keeps nothing says so (661ms)
+  ✓   6 [iphone] › browser-tests/keeping.spec.ts:153:1 › photos nobody uses are cleared after a day, and the others stay (3.3s)
+  ✓   8 [iphone] › browser-tests/reading.spec.ts:7:1 › a photographed card becomes a recipe, with its fractions shown beside the photo (11.4s)
+  ✓   9 [iphone] › browser-tests/reading.spec.ts:33:1 › neat handwriting is read, and a second photo needs no second download (14.9s)
+  ✓  10 [iphone] › browser-tests/reading.spec.ts:50:1 › faded cursive says it is hard to read, and the photo becomes the recipe (7.2s)
+  ✓  12 [iphone] › browser-tests/reading.spec.ts:79:1 › a file that is no photo is turned away (1.3s)
+  ✓  13 [iphone] › browser-tests/reading.spec.ts:87:3 › with the connection gone › without a connection the photo is kept and the reading can wait (1.6s)
+  ✓  14 [iphone] › browser-tests/recipes.spec.ts:4:1 › a recipe written by hand is there after a reload, and can be found by an ingredient (1.9s)
+  ✓  15 [iphone] › browser-tests/recipes.spec.ts:22:1 › a name is needed to save, and nothing typed is lost on the way (2.1s)
+  ✓  11 [iphone] › browser-tests/reading.spec.ts:61:1 › a photo that was only kept can be read later (11.1s)
+  ✓  16 [iphone] › browser-tests/recipes.spec.ts:41:1 › a photo can be the recipe, and it is still there later (2.8s)
+  ✓  17 [iphone] › browser-tests/recipes.spec.ts:63:1 › changing the batch size, then sending what is missing to the shopping list (2.6s)
+  ✓  18 [iphone] › browser-tests/recipes.spec.ts:87:1 › cooking goes step by step, with timers that ring (2.4s)
+  ✓  19 [iphone] › browser-tests/recipes.spec.ts:110:1 › editing, a favorite, deleting and undoing it (3.1s)
+  ✓  20 [iphone] › browser-tests/recipes.spec.ts:132:1 › a photo of the dish goes on the card, and a page photo can be turned and removed (3.8s)
+  ✓  21 [iphone] › browser-tests/recipes.spec.ts:156:1 › on paper there are no buttons (1.4s)
+  ✓  22 [iphone] › browser-tests/recipes.spec.ts:165:1 › a pasted recipe is sorted into its parts (1.2s)
+  ✓  23 [iphone] › browser-tests/recipes.spec.ts:180:1 › a recipe goes to someone else as a link (2.9s)
+  ✓  24 [iphone] › browser-tests/recipes.spec.ts:205:3 › nothing is cut off or hidden with usual text (3.1s)
+  ✓  25 [iphone] › browser-tests/recipes.spec.ts:205:3 › nothing is cut off or hidden with large text (3.3s)
+
+
+  1) [iphone] › browser-tests/keeping.spec.ts:34:1 › a backup brings everything back in a clean browser 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('4 recipes added.')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('4 recipes added.') with timeout 10000ms
+      - waiting for getByText('4 recipes added.')
+
+
+      55 |   await expect(clean.getByText('That file isn’t a Recipe Drawer backup')).toBeVisible();
+      56 |   await clean.getByLabel('Choose a backup file').setInputFiles(path);
+    > 57 |   await expect(clean.getByText('4 recipes added.')).toBeVisible();
+         |                                                     ^
+      58 |   await clean.getByLabel('Choose a backup file').setInputFiles(path);
+      59 |   await expect(clean.getByText('4 already here.')).toBeVisible();
+      60 |   await clean.goto(baseURL!);
+        at /home/runner/work/mealApp/mealApp/browser-tests/keeping.spec.ts:57:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/keeping-a-backup-brings-everything-back-in-a-clean-browser-iphone/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/keeping-a-backup-brings-everything-back-in-a-clean-browser-iphone/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/keeping-a-backup-brings-everything-back-in-a-clean-browser-iphone/error-context.md
+
+  1 failed
+    [iphone] › browser-tests/keeping.spec.ts:34:1 › a backup brings everything back in a clean browser 
+  1 skipped
+  23 passed (1.1m)
