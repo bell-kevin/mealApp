@@ -1,7 +1,7 @@
 {
   "name": "recipe-drawer",
   "private": true,
-  "homepage": "https://bell-kevin.github.io/mealApp/",
+  "homepage": "https://bell-kevin.github.io/recipe-drawer/",
   "engines": {
     "node": ">=22.18"
   },

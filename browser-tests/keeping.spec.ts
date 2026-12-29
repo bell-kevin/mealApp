@@ -66,23 +66,26 @@ test('a backup brings everything back in a clean browser', async ({ page, browse
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 
-/** The built site in a folder, which can lose its connection or publish a newer version. */
-async function site() {
+/** The built site in a folder, which can lose its connection, publish a newer version or move. */
+async function site(folder = 'recipe-drawer') {
   let version = '';
   const server = createServer(async (req, res) => {
-    const path = new URL(req.url!, 'http://x').pathname.replace('/mealApp/', '') || 'index.html';
+    const { pathname } = new URL(req.url!, 'http://x');
+    const path = pathname.replace(`/${folder}/`, '') || 'index.html';
     try {
+      if (!pathname.startsWith(`/${folder}/`)) throw new Error('not here');
       let body: Buffer | string = await readFile(`dist/${path}`);
       if (path === 'sw.js') body = body.toString().replace(/const VERSION = '(\w+)'/, `const VERSION = '$1${version}'`);
       if (path === 'index.html') body = body.toString().replace('</body>', `<i id="v" hidden>${version}</i></body>`);
       res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
     } catch {
-      res.writeHead(404).end();
+      res.writeHead(404).end('Nothing here');
     }
   });
   await new Promise<void>((r) => server.listen(0, r));
   return {
-    url: `http://localhost:${(server.address() as AddressInfo).port}/mealApp/`,
+    url: `http://localhost:${(server.address() as AddressInfo).port}/${folder}/`,
+    move: (to: string) => (folder = to),
     publish: (v: string) => (version = v),
     close: () => {
       server.closeAllConnections();
@@ -121,6 +124,25 @@ test('a newer version waits for a tap and keeps the recipes', async ({ page }) =
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r!.update()));
   await page.getByRole('button', { name: 'Use it now' }).click();
   await expect(page.locator('#v')).toHaveText('next');
+  await expect(card(page, 'Buttermilk Pancakes')).toBeVisible();
+  s.close();
+});
+
+test('recipes from the old address are at the new one, and the old copy lets go', async ({ page }) => {
+  const s = await site('mealApp');
+  await page.goto(s.url);
+  await inControl(page);
+  await page.getByRole('button', { name: 'Look around with three examples' }).click();
+  await expect(card(page, 'Buttermilk Pancakes')).toBeVisible();
+  s.move('recipe-drawer');
+  await page.reload(); // Still opens there, from the offline copy.
+  await expect(card(page, 'Buttermilk Pancakes')).toBeVisible();
+  await page.goto(s.url.replace('mealApp', 'recipe-drawer'));
+  await expect(card(page, 'Buttermilk Pancakes')).toBeVisible();
+  await inControl(page);
+  await page.goto(s.url);
+  await expect(page.getByText('Nothing here')).toBeVisible();
+  await page.goto(s.url.replace('mealApp', 'recipe-drawer'));
   await expect(card(page, 'Buttermilk Pancakes')).toBeVisible();
   s.close();
 });

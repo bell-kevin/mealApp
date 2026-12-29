@@ -150,7 +150,7 @@ export function BackupScreen() {
         <Part icon="heart" title="About">
           <p>
             Recipe Drawer is free and open source, with no account, no ads and no tracking. The code is on{' '}
-            <a href="https://github.com/bell-kevin/mealApp" target="_blank" rel="noreferrer">
+            <a href="https://github.com/bell-kevin/recipe-drawer" target="_blank" rel="noreferrer">
               GitHub
             </a>{' '}
             under the AGPL. Photos are read on your device by{' '}

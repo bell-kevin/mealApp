@@ -2,7 +2,7 @@
 
 # Recipe Drawer
 
-Open it here: <https://bell-kevin.github.io/mealApp/>
+Open it here: <https://bell-kevin.github.io/recipe-drawer/>
 
 A drawer for your recipes, on your own phone. Photograph a recipe card or a cookbook page, find it again by any word on it, and cook from it step by step.
 
@@ -71,7 +71,7 @@ After a build, `npm run test:browser` uses the site in Chrome's and Safari's eng
 
 Built with React, TypeScript, Vite and ONNX Runtime Web. [Credits and licenses](public/credits.txt).
 
-This repository used to hold a React Native app from a course, with sample meals. It's still in the history, before version 2.0.
+This repository was called mealApp and held a React Native app from a course, with sample meals. It's still in the history, before version 2.0.
 
 ## Contributing
 

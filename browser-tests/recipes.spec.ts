@@ -188,7 +188,7 @@ test('a recipe goes to someone else as a link', async ({ page, browser }) => {
   await page.getByRole('button', { name: /Send a link/ }).click();
   await page.waitForFunction(() => 'sent' in window);
   const url = await page.evaluate(() => (window as unknown as { sent: ShareData }).sent.url!);
-  expect(url).toContain('/mealApp/#/get/');
+  expect(url).toContain('/recipe-drawer/#/get/');
   const other = await (await browser.newContext()).newPage();
   await other.goto(url);
   await other.getByRole('button', { name: 'Save it in my drawer' }).click();
