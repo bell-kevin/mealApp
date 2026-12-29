@@ -161,7 +161,7 @@ export function Home() {
               {remind && !filtered && (
                 <div className="note">
                   <p>
-                    <b>{waiting} recipes aren’t backed up.</b> They are only on this phone{isDuck() ? ', and DuckDuckGo’s flame button would erase them' : ''}.
+                    <b>{waiting} recipes aren’t backed up.</b> They are only on this device{isDuck() ? ', and DuckDuckGo’s flame button would erase them' : ''}.
                   </p>
                   <div className="row">
                     <button className="small" onClick={() => go('backup')}>

@@ -117,9 +117,9 @@ export function Cook({ id, by }: { id: string; by: number }) {
       </main>
       <div className="dock dock-two">
         {steps.length > 1 && (
-          <button className="button" disabled={at === 0} onClick={() => move(at - 1)}>
+          <button className="button" disabled={at === 0} onClick={() => move(at - 1)} aria-label="Back one step">
             <Icon name="back" />
-            Back
+            <span>Back</span>
           </button>
         )}
         {at < last ? (

@@ -145,8 +145,8 @@ function Form({ first, isNew }: { first: Recipe | undefined; isNew: boolean }) {
         {recipe.pages.length > 0 && (
           <section className="field" aria-label="Photos of the recipe">
             <div className="edit-pages">
-              {recipe.pages.map((p) => (
-                <button type="button" key={p} onClick={() => setPhoto(p)} aria-label="Photo of the recipe">
+              {recipe.pages.map((p, i) => (
+                <button type="button" key={p} onClick={() => setPhoto(p)} aria-label={`Photo ${i + 1} of the recipe`}>
                   <Photo id={p} small alt="" />
                 </button>
               ))}

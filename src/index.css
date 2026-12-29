@@ -573,13 +573,13 @@ small {
 }
 .empty-cards {
   position: relative;
-  width: 13rem;
-  height: 9rem;
+  width: min(13rem, 52vw);
+  aspect-ratio: 13 / 9;
   margin-bottom: 0.4rem;
 }
 .empty-cards i {
   position: absolute;
-  inset: 0.8rem 1.6rem 0;
+  inset: 9% 12% 0;
   border-radius: 0.4rem;
   background:
     linear-gradient(var(--rule), var(--rule)) 0 1.7rem / 100% 2px no-repeat,
@@ -666,6 +666,18 @@ small {
   flex: 1 1 0;
   padding-inline: 0.7rem;
   white-space: nowrap;
+}
+/* With large text on a small phone, the arrow alone says Back. */
+.dock-two {
+  container-type: inline-size;
+}
+@container (max-width: 17rem) {
+  .dock-two .button:not(.button-main) {
+    flex: 0 0 3.4rem;
+  }
+  .dock-two .button:not(.button-main) span {
+    display: none;
+  }
 }
 .dock-two .button-main {
   flex-grow: 1.7;

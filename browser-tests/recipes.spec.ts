@@ -138,7 +138,7 @@ test('a photo of the dish goes on the card, and a page photo can be turned and r
   await photosShown(page, 1);
   await page.getByLabel('Add a photo of the written recipe').setInputFiles(PRINTED);
   await photosShown(page, 2);
-  const page1 = page.getByRole('button', { name: 'Photo of the recipe' });
+  const page1 = page.getByRole('button', { name: 'Photo 1 of the recipe' });
   const shape = () => page1.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth > i.naturalHeight);
   expect(await shape()).toBe(true);
   await page1.click();
