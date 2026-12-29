@@ -312,7 +312,7 @@ small {
   justify-content: center;
   gap: 0.35rem;
   min-height: 2.6rem;
-  padding: 0.3rem 0.9rem;
+  padding: 0.3rem min(0.9rem, 3.5vw);
   border-radius: 2rem;
   background: var(--jade-soft);
   color: var(--jade);
@@ -860,13 +860,15 @@ dialog {
 }
 .sizes {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   border-radius: 2rem;
   background: var(--card-2);
 }
 .sizes button {
-  min-width: 2.7rem;
+  flex: 0 1 2.7rem;
   min-height: 2.5rem;
-  padding-inline: 0.5rem;
+  padding-inline: min(0.5rem, 1.5vw);
   border-radius: 2rem;
   font-weight: 650;
 }
