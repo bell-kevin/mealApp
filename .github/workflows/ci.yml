@@ -1,8 +1,8 @@
 name: CI
 
-# Installs the app and builds its JavaScript bundle on every pull request and
-# every push to main, so an update that breaks the build is caught before it
-# is merged rather than the next time someone opens the app.
+# On every pull request and every push to main: the tests of the amounts, the
+# reader and the backup, a build, and then the site itself in Chrome's and
+# Safari's engines at phone and desktop sizes, photos of recipes included.
 on:
   pull_request:
   push:
@@ -13,20 +13,50 @@ permissions:
 
 jobs:
   build:
-    name: Install and build the app
+    name: Check and build the site
     runs-on: ubuntu-latest
-    env:
-      EXPO_NO_TELEMETRY: "1"
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
 
-      - name: Install
-        run: npm ci
-
-      - name: Build the Android bundle
-        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/android"
+  browser:
+    name: Use the site (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: phone
+            browser: chromium
+          - project: small
+            browser: chromium
+          - project: desktop
+            browser: chromium
+          - project: iphone
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Use the site
+        run: npx playwright test --project=${{ matrix.project }}
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.project }}
+          path: test-results/
+          retention-days: 7

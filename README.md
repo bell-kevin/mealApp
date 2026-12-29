@@ -1,52 +1,85 @@
 <a name="readme-top"></a>
 
-# Meal App.
+# Recipe Drawer
 
-![p](https://github.com/bell-kevin/MealApp/blob/main/screenshots/1.PNG)
+Open it here: <https://bell-kevin.github.io/mealApp/>
 
-![p](https://github.com/bell-kevin/MealApp/blob/main/screenshots/2.PNG)
+A drawer for your recipes, on your own phone. Photograph a recipe card or a cookbook page, find it again by any word on it, and cook from it step by step.
 
-![p](https://github.com/bell-kevin/MealApp/blob/main/screenshots/3.PNG)
+It runs in the browser on any phone, tablet or computer. There's nothing to install, no account, no ads and no tracking, and it's free and open source.
 
-![p](https://github.com/bell-kevin/MealApp/blob/main/screenshots/4.PNG)
+<p>
+  <img src="screenshots/home.png" width="24%" alt="The drawer, with a card for each recipe">
+  <img src="screenshots/compare.png" width="24%" alt="Fractions read from a photo, each shown under the piece of the photo it came from">
+  <img src="screenshots/recipe.png" width="24%" alt="A recipe as a ruled card, with a batch size to choose">
+  <img src="screenshots/cook.png" width="24%" alt="One step in large type, with a timer running">
+</p>
 
-![p](https://github.com/bell-kevin/MealApp/blob/main/screenshots/5.PNG)
+## What it does
 
-## How to:
+- **Photos of recipes:** take a picture of a card, a page or a clipping, front and back. The words are read into a name, ingredients and steps, and the photo stays with them. For a photo that can't be read, the photo itself is the recipe.
+- **Finding:** search by name or by what's in the fridge ("chicken lemon"), or narrow it down to favorites, a kind of dish, or 30 minutes or less.
+- **Cooking:** one step at a time in large type, with the ingredients that step needs. The screen stays on, and a time in a step is a timer you can tap.
+- **Batch size:** half, double or triple, with the amounts written the way a cook would: half of 1½ cups is ¾ cup.
+- **Shopping list:** send a recipe's ingredients to it. The same thing from two recipes becomes one line.
+- **Pasting:** copy a recipe from a website or a message, and it's sorted into its parts without the story around it.
+- **Sharing:** send one recipe as a link. Whoever gets it can save it in a drawer of their own.
+- **Printing:** a recipe prints on a page without the buttons.
 
-Create one app. for both Android and iOS (Apple) using one computer algorithm for both apps. You'll need Visual Studio Code and Android Studio to get started:
+## Where the recipes are
 
-https://code.visualstudio.com/download
+On your device, in the browser you use, and nowhere else. Nothing you add is sent to anyone, and photos are read on the device too.
 
-https://developer.android.com/studio
+That also means nobody can get them back for you. **Clearing the browser's data for this site deletes them**, so save a backup now and then: it's one zip file with every recipe and photo, and it holds each recipe as plain text as well, so it can be read without this site. Opening that file brings everything back, also on another phone.
 
-If you want to see how your app. will look on iOS (Apple) devices, you'll need Xcode from the Apple app. store:
+Two phones don't keep each other up to date by themselves. That would need an account and a server.
 
-https://developer.apple.com/xcode/
+After the first visit it opens with no signal.
 
-To run the Xcode app, you'll need a fairly new Apple computer.
+## How well it reads photos
 
-https://reactnative.dev/docs/environment-setup
+The first time, it downloads its reader, about 26 MB, and asks before it does. A photo then takes a few seconds.
 
-https://reactnative.dev/docs/components-and-apis
+- **Typed and printed recipes** read well: 90 to 100 of 100 words came out right in photos taken at a slight angle, with a shadow across them. A blurry photo reads worse.
+- **Neat handwriting** does nearly as well.
+- **Old cursive** mostly doesn't work, with fewer than half of the words right. The site says so and suggests keeping the photo as the recipe.
+- **Fractions** are the hard part, because ¼ and ½ are tiny. Each one gets a second look at its top and bottom, and you're shown every fraction beside the piece of the photo it came from before anything is saved.
 
-https://reactnative.dev/docs/intro-react
+These numbers come from scans of real recipe cards and pages made for the test, bent and shaded by a program to look like phone photos.
 
-Check out App.js here in the code files for the computer algorithm code.
+## Running it yourself
 
-## Storing Projects
+You need Node.js 22.18 or newer.
 
-When you complete a React Native project, you should keep it on your storage device for a little while. There are multiple instances where one project will be the basis of another project. The Udemy course keeps building on the projects, so you definitely need to keep those around until you are done with that project in the course.
+```bash
+npm ci          # install exactly what package-lock.json lists
+npm run dev     # start a local server with live reload
+npm test        # run the tests of the amounts, the reader and the backup
+npm run build   # type check, then build the site into dist/
+```
 
-BUT -- React Native projects are huge. There is a folder, node_modules, that takes up most of the space. If you keep every project you create in this course, you would need at least 20GB of space, probably more. How can you manage this terrible drain on your storage?
+After a build, `npm run test:browser` uses the site in Chrome's and Safari's engines at phone and desktop sizes. It needs `npx playwright install` once. Every pull request does the same. Every push to `main` runs the tests and publishes the site to GitHub Pages.
 
-That node_modules folder is automatically added when you create a new project. Once you are done with the project, you can delete that folder, node_modules, and the size of your project will shrink dramatically.
+### How the code is laid out
 
-This does not destroy the project. If you find you need to run an old project again, which no longer has its node_modules folder, open it in Visual Studio Code, open a terminal, and type "npm install". This will load the node_modules folder again, and the project is whole and ready to run.
+- `src/core`: the rules, with no browser code. `amounts.ts` scales and writes amounts, `parse.ts` sorts lines into a recipe, `backup.ts` and `zip.ts` make and open backups, `link.ts` puts a recipe in a link.
+- `src/reader`: reading photos. `read.ts` finds and reads the lines and takes the second look at fractions, `layout.ts` puts them in order, `worker.ts` keeps it off the page's own thread. The [models](src/reader/models) are in there too.
+- `src/store`: the drawer in the browser's database, and the photos.
+- `src/screens` and `src/ui`: one file per screen, and the parts they share.
+- `src/sw.js`: the offline copy. The build fills in its file list.
+- `tests` and `browser-tests`: the rules with Node's own test runner, and the site in real browsers.
 
-Note that when you delete that folder, it takes a noticeable amount of time, far more than it takes to reload it.
+Built with React, TypeScript, Vite and ONNX Runtime Web. [Credits and licenses](public/credits.txt).
 
-A good practice for course maintenance is to keep the project in its full state until you are sure you won't be using it in the next few days, then delete the node_modules folder.
+This repository used to hold a React Native app from a course, with sample meals. It's still in the history, before version 2.0.
+
+## Contributing
+
+Bug reports and pull requests are welcome. A photo that reads badly is especially useful, if it's yours to share. Please run `npm run lint`, `npm test` and `npm run build` before you open a pull request.
+
+## License
+
+Recipe Drawer is free software: you can redistribute it and change it under the terms of the [GNU Affero General Public License](LICENSE), version 3. It comes with no warranty. If you run a changed version as a website, the license asks you to offer its source code to the people who use it.
 
 == We're Using GitHub Under Protest ==
 
