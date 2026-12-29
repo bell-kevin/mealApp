@@ -453,6 +453,8 @@ small {
 }
 .count {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
   align-items: center;
   justify-content: space-between;
   min-height: 2.5rem;

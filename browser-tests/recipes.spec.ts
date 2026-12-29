@@ -212,7 +212,7 @@ for (const [size, label] of [
       }).observe(document, { childList: true });
     }, size);
     const look = async (name: string) => {
-      expect(await tooWide(page), name).toBeLessThanOrEqual(0);
+      expect.soft(await tooWide(page), name).toBeLessThanOrEqual(0);
       const cut = await page.evaluate(() =>
         [...document.querySelectorAll('button, h1, h2, .card-title, label.button, input, select')]
           .filter((e) => {
@@ -221,7 +221,7 @@ for (const [size, label] of [
           })
           .map((e) => e.outerHTML.slice(0, 90))
       );
-      expect(cut, name).toEqual([]);
+      expect.soft(cut, name).toEqual([]);
       if (label === 'large') await shoot(page, info, `large-${name}`);
     };
     await open(page);
