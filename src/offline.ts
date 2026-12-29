@@ -47,18 +47,20 @@ export function keepOfflineCopy(): void {
     if (!touched && Date.now() - openedAt < 4000) apply();
     else set({ update: apply });
   };
-  const follow = (worker: ServiceWorker | null) => {
+  const follow = (worker: ServiceWorker | null, registration: ServiceWorkerRegistration) => {
     worker?.addEventListener('statechange', () => {
-      // The very first copy takes over by itself. Any later one waits.
-      if (worker.state === 'installed' && navigator.serviceWorker.controller) ready(worker);
+      // The very first copy takes over by itself, and may have done so by now.
+      // A later one waits behind the copy that is in use.
+      const { active } = registration;
+      if (worker.state === 'installed' && active && active !== worker) ready(worker);
     });
   };
   navigator.serviceWorker
     .register('./sw.js', { updateViaCache: 'none' })
     .then((registration) => {
-      if (registration.waiting && navigator.serviceWorker.controller) ready(registration.waiting);
-      follow(registration.installing);
-      registration.addEventListener('updatefound', () => follow(registration.installing));
+      if (registration.waiting && registration.active) ready(registration.waiting);
+      follow(registration.installing, registration);
+      registration.addEventListener('updatefound', () => follow(registration.installing, registration));
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') registration.update().catch(() => undefined);
       });
