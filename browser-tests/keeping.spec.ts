@@ -150,6 +150,40 @@ test('a photo shared from another app arrives', async ({ page, browserName }) =>
   s.close();
 });
 
+test('photos nobody uses are cleared after a day, and the others stay', async ({ page }) => {
+  const photos = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const open = indexedDB.open('recipe-drawer');
+          open.onsuccess = () => {
+            const count = open.result.transaction('photos').objectStore('photos').count();
+            count.onsuccess = () => (open.result.close(), resolve(count.result));
+          };
+        })
+    );
+  await page.clock.install({ time: new Date('2026-12-29T10:00:00-07:00') });
+  await open(page);
+  for (const name of ['Keep me', 'Delete me']) {
+    await addPhotos(page, PRINTED);
+    await page.getByRole('button', { name: 'Just keep the photo' }).click();
+    await page.getByLabel('Name', { exact: true }).fill(name);
+    await page.getByRole('button', { name: 'Save recipe' }).click();
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+    if (name === 'Keep me') await page.getByRole('button', { name: 'Back', exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.reload();
+  await expect(card(page, 'Keep me')).toBeVisible();
+  expect(await photos()).toBe(2);
+  await page.clock.setSystemTime(new Date('2026-12-30T12:00:00-07:00'));
+  await page.reload();
+  await expect.poll(photos).toBe(1);
+  await card(page, 'Keep me').click();
+  await photosShown(page, 1);
+});
+
 test('a browser that keeps nothing says so', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: { open: () => { throw new Error('no'); } } }));
   await open(page);

@@ -103,12 +103,17 @@ export async function putBack(r: Recipe): Promise<void> {
   set({ recipes: put(state.recipes, r) });
 }
 
-/** Clears photos that no recipe uses any more. */
+/**
+ * Clears photos that no recipe uses any more. Only ones from before today: a
+ * new one may belong to a recipe that is being written this very moment.
+ */
 export async function tidy(): Promise<void> {
   if (state.broken || !state.ready) return;
   const used = new Set([...state.recipes, ...(state.draft ? [state.draft.recipe] : [])].flatMap(photosOf));
   const loose = (await db.photoIds()).filter((id) => !used.has(id));
-  if (loose.length) await db.removePhotos(loose);
+  const old: string[] = [];
+  for (const id of loose) if ((await db.photoAge(id)) > 86_400_000) old.push(id);
+  if (old.length) await db.removePhotos(old);
 }
 
 export async function saveDraft(draft: Draft | null): Promise<void> {

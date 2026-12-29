@@ -10,8 +10,10 @@ interface Kept {
   type: string;
   width: number;
   height: number;
+  /** When it was put here. */
+  at: number;
 }
-const toKeep = async (id: string, blob: Blob, width = 0, height = 0): Promise<Kept> => ({ id, bytes: await blob.arrayBuffer(), type: blob.type, width, height });
+const toKeep = async (id: string, blob: Blob, width = 0, height = 0): Promise<Kept> => ({ id, bytes: await blob.arrayBuffer(), type: blob.type, width, height, at: Date.now() });
 const toPhoto = (k: Kept | undefined): Photo | undefined => k && { id: k.id, blob: new Blob([k.bytes], { type: k.type }), width: k.width, height: k.height };
 
 const NAME = 'recipe-drawer';
@@ -57,6 +59,7 @@ const picture = (from: 'photos' | 'thumbs') => async (id: string) => toPhoto(awa
 export const getPhoto = picture('photos');
 export const getThumb = picture('thumbs');
 export const photoIds = () => run<string[]>(['photos'], 'readonly', (tx) => tx.objectStore('photos').getAllKeys() as IDBRequest<string[]>);
+export const photoAge = async (id: string): Promise<number> => Date.now() - ((await run<Kept | undefined>(['photos'], 'readonly', (tx) => tx.objectStore('photos').get(id) as IDBRequest<Kept | undefined>))?.at ?? 0);
 export const getMeta = <T>(key: string) => run<T | undefined>(['meta'], 'readonly', (tx) => tx.objectStore('meta').get(key) as IDBRequest<T | undefined>);
 export const setMeta = (key: string, value: unknown) =>
   run<void>(['meta'], 'readwrite', (tx) => {

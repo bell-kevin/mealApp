@@ -5,7 +5,7 @@ import './index.css';
 import { keepOfflineCopy } from './offline.ts';
 import { load, tidy } from './store/drawer.ts';
 
-void load().then(() => setTimeout(() => void tidy().catch(() => undefined), 5000));
+void load().then(tidy).catch(() => undefined);
 keepOfflineCopy();
 
 createRoot(document.getElementById('root')!).render(
