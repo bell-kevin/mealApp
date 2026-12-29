@@ -274,6 +274,10 @@ small {
   color: var(--ink);
   text-decoration: none;
 }
+.bar .round {
+  width: min(2.75rem, 15vw);
+  height: min(2.75rem, 15vw);
+}
 .round[aria-pressed='true'] {
   color: var(--rule);
 }

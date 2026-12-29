@@ -214,7 +214,7 @@ for (const [size, label] of [
     const look = async (name: string) => {
       expect.soft(await tooWide(page), name).toBeLessThanOrEqual(0);
       const cut = await page.evaluate(() =>
-        [...document.querySelectorAll('button, h1, h2, .card-title, label.button, input, select')]
+        [...document.querySelectorAll('header *, main *, nav *, .dock *')]
           .filter((e) => {
             const r = e.getBoundingClientRect();
             return r.width > 2 && !e.closest('.chips, .hidden') && (r.right > innerWidth + 1 || r.left < -1);
